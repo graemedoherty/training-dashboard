@@ -254,6 +254,14 @@ header{top:env(safe-area-inset-top,0px)!important}
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Target Effort / Heart Rate</p>
                     <p id="modal-target" class="font-semibold text-slate-900"></p>
                 </div>
+                <div id="viz-section">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Workout Profile</p>
+                        <span id="viz-time" class="text-xs text-slate-500"></span>
+                    </div>
+                    <div id="viz-chart"></div>
+                    <div id="viz-legend" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-slate-500"></div>
+                </div>
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Session Structure</p>
                     <p id="modal-structure" class="leading-relaxed"></p>
@@ -638,6 +646,7 @@ header{top:env(safe-area-inset-top,0px)!important}
                     </div>
                     <div class="mt-2">
                         <p class="text-[11px] leading-relaxed opacity-80">${d.desc}</p>
+                        ${d.type === 'Rest' || d.type === 'Strength' ? '' : `<span class="block mt-2">${workoutViz(weekData, d, 32)}</span>`}
 ${doneLine(weekNumber, idx)}
                         <p class="text-[10px] font-semibold uppercase tracking-wider mt-2 opacity-60">Click for details &rarr;</p>
                     </div>
@@ -723,6 +732,59 @@ ${doneLine(weekNumber, idx)}
             refreshIcu();
         }
 
+        // --- INTERVAL VISUALISER ---
+        // Drawn from the same steps as the intervals.icu text, so the two always match
+        const ZONES = {
+            recovery: { label: 'Warm-up / recovery', color: '#8a949e' },
+            easy: { label: 'Easy', color: '#0e90d4' },
+            steady: { label: 'Tempo / race pace', color: '#ffc800' },
+            hard: { label: 'Intervals / sprints', color: '#ff6331' }
+        };
+        function workoutSegments(weekData, dayObj) {
+            const segments = [];
+            buildIcuWorkout(weekData, dayObj, null).split('\n\n').forEach(block => {
+                const lines = block.split('\n');
+                const reps = /^\d+x$/.test(lines[0]) ? parseInt(lines.shift(), 10) : 1;
+                for (let r = 0; r < reps; r++) lines.forEach(line => {
+                    const len = line.match(/ (\d+(?:\.\d+)?)(km|mtr|m|s)(?= |$)/);
+                    if (!len) return;
+                    const cue = line.slice(2).split(/ \d/)[0];
+                    const pace = line.match(/(\d):(\d\d)\/km/);
+                    const fast = /90-100% Pace/.test(line);
+                    // Distance steps become estimated time: target pace if there is one, otherwise 6:00/km
+                    const perKm = pace ? pace[1] * 60 + +pace[2] : (fast ? 285 : 360);
+                    const n = +len[1];
+                    const secs = { s: n, m: n * 60, km: n * perKm, mtr: n / 1000 * perKm }[len[2]];
+                    let zone = 'easy', height = 52, ramp = '';
+                    if (cue === 'Warm up') { zone = 'recovery'; height = 52; ramp = 'up'; }
+                    else if (cue === 'Cool down') { zone = 'recovery'; height = 52; ramp = 'down'; }
+                    else if (/^(Jog|Recover|Walk back)$/.test(cue)) { zone = 'recovery'; height = 34; }
+                    else if (/^(Interval|Stride|Hill)/.test(cue)) { zone = 'hard'; height = 100; }
+                    else if (/^(Tempo|Race|Continuous|Steady|MAF test)/.test(cue) || fast) { zone = 'steady'; height = /Steady|MAF/.test(cue) ? 70 : 84; }
+                    segments.push({ secs, zone, height, ramp, title: line.slice(2).replace(/ \d+-\d+bpm/, m => ',' + m) });
+                });
+            });
+            return segments;
+        }
+        function workoutViz(weekData, dayObj, height) {
+            const segments = workoutSegments(weekData, dayObj);
+            const ramps = { up: 'polygon(0 55%,100% 0,100% 100%,0 100%)', down: 'polygon(0 0,100% 55%,100% 100%,0 100%)' };
+            return `<span class="flex items-end w-full" style="height:${height}px;gap:1px" aria-hidden="true">` + segments.map(g =>
+                `<span title="${g.title}" style="flex:${g.secs} 1 0;min-width:2px;height:${g.height}%;background:${ZONES[g.zone].color};border-radius:${g.ramp ? '0' : '4px 4px 0 0'};${g.ramp ? `clip-path:${ramps[g.ramp]}` : ''}"></span>`
+            ).join('') + '</span>';
+        }
+        function renderModalViz(weekData, dayObj) {
+            const segments = workoutSegments(weekData, dayObj);
+            document.getElementById('viz-section').hidden = !segments.length;
+            if (!segments.length) return;
+            const minutes = Math.round(segments.reduce((sum, g) => sum + g.secs, 0) / 60);
+            document.getElementById('viz-time').textContent = `about ${minutes} min`;
+            document.getElementById('viz-chart').innerHTML = workoutViz(weekData, dayObj, 96);
+            document.getElementById('viz-legend').innerHTML = Object.entries(ZONES).filter(([key]) => segments.some(g => g.zone === key)).map(([, z]) =>
+                `<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:${z.color}"></span>${z.label}</span>`
+            ).join('');
+        }
+
         // --- SESSION DETAIL MODAL ---
         function getSessionDetails(weekData, dayObj) {
             const isBase = weekData.phase === "Base";
@@ -795,6 +857,7 @@ ${doneLine(weekNumber, idx)}
             document.getElementById('modal-target').textContent = details.target;
             document.getElementById('modal-structure').textContent = details.structure;
             document.getElementById('modal-why').textContent = details.why;
+            renderModalViz(weekData, dayObj);
 
             // Build the intervals.icu workout text for this session
             currentModalDay = { week: weekData, day: dayObj };

@@ -405,6 +405,19 @@ header{top:env(safe-area-inset-top,0px)!important}
                     ctx.fillStyle = '#d63a4f'; ctx.fillRect(left, area.top, wide, 19);
                     ctx.fillStyle = '#ffffff'; ctx.fillText(RACES[w.week], left + wide / 2, area.top + 10);
                 });
+                // Today's position; before the plan starts it sits at the left edge of week 1
+                const now = new Date();
+                const at = (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2027, 0, 4)) / 604800000;
+                const i = weeks.findIndex(w => w.week === Math.max(0, Math.floor(at)) + 1);
+                if (i >= 0) {
+                    const px = x.getPixelForValue(i) - half + Math.max(0, at - Math.floor(at)) * half * 2 * (at >= 0);
+                    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(px, area.top + 42); ctx.lineTo(px, area.bottom); ctx.stroke();
+                    const wide = ctx.measureText('Today').width + 12;
+                    const left = Math.max(area.left, Math.min(px - wide / 2, chart.width - wide));
+                    ctx.fillStyle = '#c2410c'; ctx.fillRect(left, area.top + 23, wide, 19);
+                    ctx.fillStyle = '#ffffff'; ctx.fillText('Today', left + wide / 2, area.top + 33);
+                }
                 const y = chart.height - 11;
                 ctx.strokeStyle = gridInk(); ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.moveTo(area.left, y - 15); ctx.lineTo(area.right, y - 15); ctx.stroke();

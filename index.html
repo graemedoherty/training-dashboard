@@ -242,7 +242,7 @@ header{top:env(safe-area-inset-top,0px)!important}
                     </svg>
                 </button>
             </div>
-            <div class="p-5 space-y-4 text-sm text-slate-700">
+            <div class="p-5 space-y-4 text-sm text-slate-700 overflow-y-auto" style="max-height:65vh">
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Target Effort / Heart Rate</p>
                     <p id="modal-target" class="font-semibold text-slate-900"></p>
@@ -255,10 +255,20 @@ header{top:env(safe-area-inset-top,0px)!important}
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Why This Run Matters (Coach's Note)</p>
                     <p id="modal-why" class="leading-relaxed"></p>
                 </div>
+                <div id="icu-section">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">intervals.icu Workout</p>
+                        <label class="text-xs text-slate-500 flex items-center gap-1.5">Threshold HR
+                            <input id="icu-lthr" type="number" min="100" max="220" inputmode="numeric" oninput="saveLthr()" class="w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-900">
+                        </label>
+                    </div>
+                    <pre id="icu-preview" class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 text-xs text-slate-900 whitespace-pre-wrap"></pre>
+                    <p id="icu-hint" class="text-xs text-slate-500 mt-1"></p>
+                </div>
             </div>
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
-                <button id="copy-garmin-btn" onclick="copyGarminSteps()" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5">
-                    <span>Copy Garmin Steps</span>
+                <button id="copy-icu-btn" onclick="copyIcu()" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5">
+                    <span>Copy for intervals.icu</span>
                 </button>
                 <button onclick="closeSessionModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors">Got it</button>
             </div>
@@ -320,7 +330,8 @@ header{top:env(safe-area-inset-top,0px)!important}
         let currentFilter = 'all';
         let volumeChartInstance = null;
         let phaseChartInstance = null;
-        let currentModalGarminText = '';
+        let currentModalIcuText = '';
+        let currentModalDay = null;
         // Calculate daily breakdown dynamically from weekly km
         function getDailyBreakdown(weekData) {
             const total = weekData.km;
@@ -595,6 +606,84 @@ ${doneLine(weekNumber, idx)}
             `).join('');
         }
 
+        // --- INTERVALS.ICU WORKOUT TEXT ---
+        // Intervals.icu has no bpm target, so bpm is converted to % of threshold HR (LTHR)
+        function getLthr() {
+            let v = '';
+            try { v = localStorage.getItem('lthr') || ''; } catch (e) {}
+            const n = parseInt(document.getElementById('icu-lthr').value || v, 10);
+            return n >= 100 && n <= 220 ? n : null;
+        }
+
+        function buildIcuWorkout(weekData, dayObj, lthr) {
+            if (dayObj.type === 'Rest' || dayObj.type === 'Strength') return '';
+            const num = n => parseFloat(n.toFixed(1));
+            const hr = (cue, len, lo, hi) => `- ${cue} ${lo}-${hi}bpm ${len}` + (lthr ? ` ${Math.round(lo / lthr * 100)}-${Math.round(hi / lthr * 100)}% LTHR` : '');
+            const at = (cue, len, pace) => `- ${cue} ${len} ${pace}/km Pace`;
+            const easy = (len, cue = 'Easy') => hr(cue, len, 130, 140);
+            const warm = (len = '10m') => hr('Warm up', len, 120, 140);
+            const cool = (len = '10m') => hr('Cool down', len, 120, 140);
+            const jog = len => hr('Jog', len, 110, 130);
+            const reps = (n, work, rest) => `${n}x\n${work}\n${rest}`;
+            const strides = (n, len) => reps(n, `- Stride ${len} 90-100% Pace`, hr('Recover', '60s', 110, 130));
+            const join = (...blocks) => blocks.filter(Boolean).join('\n\n');
+            const dist = parseFloat(dayObj.dist);
+            const km = n => `${num(n)}km`;
+            const key = weekData.keyWorkout;
+            let m;
+
+            if (dayObj.type === 'Easy') {
+                const n = (dayObj.desc.match(/(\d+) strides/) || [])[1];
+                return join(easy(km(dist)), n && strides(+n, '20s'));
+            }
+            if (dayObj.type === 'Parkrun') {
+                const hard = !weekData.deload && weekData.phase !== 'Base';
+                return join(warm('1km'), hard ? '- Parkrun, controlled fast 5km 90-100% Pace' : easy('5km', 'Parkrun'));
+            }
+            if (dayObj.type === 'Race') {
+                const pace = weekData.week === 17 ? '4:44' : '4:30';
+                return join(warm(), strides(4, '80mtr'), at('Race', '21.1km', pace));
+            }
+            if (dayObj.type === 'Long') {
+                const text = weekData.longRun;
+                if ((m = text.match(/\((?:last )?([\d.]+) km @ (\d:\d\d)/))) return join(easy(km(dist - m[1])), at('Race pace', km(+m[1]), m[2]));
+                if (/Progression/.test(text)) return join(easy(km(dist * 2 / 3)), hr('Steady', km(dist / 3), 145, 160));
+                if (/Recovery/.test(text)) return hr('Recovery', km(dist), 120, 135);
+                return easy(km(dist));
+            }
+
+            // Midweek key sessions
+            if ((m = key.match(/(\d+)x100m Strides/))) return join(easy(km(Math.max(2, dist - 1.5))), strides(+m[1], '100mtr'));
+            if ((m = key.match(/(\d+)x15s Hill/))) return join(easy(km(Math.max(2, dist - 2))), reps(+m[1], '- Hill sprint, hard uphill 15s', hr('Walk back', '90s', 100, 130)), cool('5m'));
+            if (/MAF Test/.test(key)) return join(warm(), hr('MAF test', '5km', 135, 140), cool());
+            if ((m = key.match(/(\d+) x ([\d.]+) (min|km) @ (\d:\d\d)/))) {
+                const rest = key.match(/(\d+)([ms]) jog/);
+                const len = m[2] + (m[3] === 'min' ? 'm' : 'km');
+                const main = reps(+m[1], at('Interval', len, m[4]), jog(rest ? rest[1] + rest[2] : '2m'));
+                return join(warm(), main, /\+ Strides/.test(key) && strides(4, '20s'), cool());
+            }
+            if ((m = key.match(/(\d+) min (?:Light )?Tempo @ (\d:\d\d)/))) return join(warm(), at('Tempo', m[1] + 'm', m[2]), cool());
+            if ((m = key.match(/(\d+) km Continuous @ (\d:\d\d)/))) return join(warm(), at('Continuous', m[1] + 'km', m[2]), cool());
+            return easy(km(dist));
+        }
+
+        function refreshIcu() {
+            const lthr = getLthr();
+            currentModalIcuText = buildIcuWorkout(currentModalDay.week, currentModalDay.day, lthr);
+            document.getElementById('icu-preview').textContent = currentModalIcuText;
+            document.getElementById('icu-section').hidden = !currentModalIcuText;
+            document.getElementById('copy-icu-btn').hidden = !currentModalIcuText;
+            document.getElementById('icu-hint').textContent = lthr
+                ? `Heart rate targets use your threshold HR of ${lthr} bpm.`
+                : 'Enter your threshold HR (in your intervals.icu run settings) to add heart rate targets.';
+            document.getElementById('copy-icu-btn').querySelector('span').textContent = 'Copy for intervals.icu';
+        }
+
+        function saveLthr() {
+            try { localStorage.setItem('lthr', document.getElementById('icu-lthr').value); } catch (e) {}
+            refreshIcu();
+        }
+
         // --- SESSION DETAIL MODAL ---
         function getSessionDetails(weekData, dayObj) {
             const isBase = weekData.phase === "Base";
@@ -668,38 +757,32 @@ ${doneLine(weekNumber, idx)}
             document.getElementById('modal-structure').textContent = details.structure;
             document.getElementById('modal-why').textContent = details.why;
 
-            // Prepare clean Garmin Connect reference text for clipboard
-            currentModalGarminText = [
-                `${dayObj.title} (${dayObj.day}, Week ${weekData.week} — ${weekData.dates})`,
-                `Distance: ${dayObj.dist}`,
-                `Target HR / Pace: ${details.target}`,
-                `Structure: ${details.structure}`
-            ].join('\n');
+            // Build the intervals.icu workout text for this session
+            currentModalDay = { week: weekData, day: dayObj };
+            try { document.getElementById('icu-lthr').value = localStorage.getItem('lthr') || ''; } catch (e) {}
+            refreshIcu();
 
-            const copyBtn = document.getElementById('copy-garmin-btn');
-            if (copyBtn) copyBtn.textContent = 'Copy Garmin Steps';
 
             const modal = document.getElementById('session-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        function copyGarminSteps() {
-            if (!currentModalGarminText) return;
-            navigator.clipboard.writeText(currentModalGarminText).then(showCopied).catch(() => {
-                const el = document.getElementById('modal-structure');
-                const r = document.createRange(); r.selectNodeContents(el);
-                getSelection().removeAllRanges(); getSelection().addRange(r);
+        function copyIcu() {
+            if (!currentModalIcuText) return;
+            navigator.clipboard.writeText(currentModalIcuText).then(showCopied).catch(() => {
+                const range = document.createRange();
+                range.selectNodeContents(document.getElementById('icu-preview'));
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
             });
         }
+
         function showCopied() {
-            const copyBtn = document.getElementById('copy-garmin-btn');
-            if (copyBtn) {
-                copyBtn.textContent = 'Copied! ✓';
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy Garmin Steps';
-                }, 2000);
-            }
+            const label = document.getElementById('copy-icu-btn').querySelector('span');
+            label.textContent = 'Copied! ✓';
+            setTimeout(() => { label.textContent = 'Copy for intervals.icu'; }, 2000);
         }
 
         const THEMES = {

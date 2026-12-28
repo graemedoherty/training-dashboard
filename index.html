@@ -389,8 +389,23 @@ header{top:env(safe-area-inset-top,0px)!important}
         const isDarkNow = () => document.documentElement.classList.contains('dark');
         const mutedInk = () => isDarkNow() ? cssColor('--d-muted') : `rgb(${cssColor('--slate-500')})`;
         const gridInk = () => isDarkNow() ? cssColor('--d-line') : `rgb(${cssColor('--slate-200')})`;
+        function currentWeekBar(weeks) {
+            const now = new Date();
+            const at = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2027, 0, 4)) / 604800000);
+            return { index: weeks.findIndex(w => w.week === Math.max(0, at) + 1), label: at < 0 ? 'Up next' : 'This week' };
+        }
         function raceAndMonths(weeks) {
-            return { id: 'raceAndMonths', afterDraw(chart) {
+            return { id: 'raceAndMonths', beforeDatasetsDraw(chart) {
+                // Soft band behind the current week
+                const { ctx, chartArea: area, scales: { x } } = chart;
+                const { index } = currentWeekBar(weeks);
+                if (index < 0) return;
+                const wide = x.width / weeks.length;
+                ctx.save();
+                ctx.fillStyle = isDarkNow() ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)';
+                ctx.fillRect(x.getPixelForValue(index) - wide / 2, area.top, wide, area.bottom - area.top);
+                ctx.restore();
+            }, afterDraw(chart) {
                 const { ctx, chartArea: area, scales: { x } } = chart;
                 const half = x.width / weeks.length / 2;
                 ctx.save();
@@ -405,18 +420,18 @@ header{top:env(safe-area-inset-top,0px)!important}
                     ctx.fillStyle = '#d63a4f'; ctx.fillRect(left, area.top, wide, 19);
                     ctx.fillStyle = '#ffffff'; ctx.fillText(RACES[w.week], left + wide / 2, area.top + 10);
                 });
-                // Today's position; before the plan starts it sits at the left edge of week 1
-                const now = new Date();
-                const at = (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2027, 0, 4)) / 604800000;
-                const i = weeks.findIndex(w => w.week === Math.max(0, Math.floor(at)) + 1);
+                // Outline and label the current week's bar (week 1 until the plan starts)
+                const { index: i, label } = currentWeekBar(weeks);
                 if (i >= 0) {
-                    const px = x.getPixelForValue(i) - half + Math.max(0, at - Math.floor(at)) * half * 2 * (at >= 0);
-                    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.moveTo(px, area.top + 42); ctx.lineTo(px, area.bottom); ctx.stroke();
-                    const wide = ctx.measureText('Today').width + 12;
-                    const left = Math.max(area.left, Math.min(px - wide / 2, chart.width - wide));
-                    ctx.fillStyle = '#c2410c'; ctx.fillRect(left, area.top + 23, wide, 19);
-                    ctx.fillStyle = '#ffffff'; ctx.fillText('Today', left + wide / 2, area.top + 33);
+                    const bar = chart.getDatasetMeta(1).data[i];
+                    const ink = isDarkNow() ? '#ffffff' : '#0f172a';
+                    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(bar.x - bar.width / 2 - 2, bar.y - 2, bar.width + 4, bar.base - bar.y + 2, [7, 7, 0, 0]); ctx.stroke();
+                    const wide = ctx.measureText(label).width + 14;
+                    const left = Math.max(area.left, Math.min(bar.x - wide / 2, chart.width - wide));
+                    const top = Math.max(area.top + 21, bar.y - 27);
+                    ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(left, top, wide, 19, 6); ctx.fill();
+                    ctx.fillStyle = isDarkNow() ? '#0f172a' : '#ffffff'; ctx.fillText(label, left + wide / 2, top + 10);
                 }
                 const y = chart.height - 11;
                 ctx.strokeStyle = gridInk(); ctx.lineWidth = 1;

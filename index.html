@@ -855,14 +855,14 @@ ${doneLine(weekNumber, idx)}
             const filtered = currentFilter === 'all' ? trainingPlan : trainingPlan.filter(w => w.phase === currentFilter);
 
             const blocks = {};
-            filtered.forEach(w => (blocks[Math.ceil(w.week / 4)] ||= []).push(w));
+            filtered.forEach(w => (blocks[blockStart(w.week)] ||= []).push(w));
             const rowHtml = w => `
                 <tr onclick="selectWeek(${w.week})" class="cursor-pointer transition-colors ${w.deload ? 'bg-slate-100/70 hover:bg-slate-200/60' : 'hover:bg-indigo-50/40'}">
                     <td class="py-3 px-4 font-bold text-slate-900">Week ${w.week}</td>
                     <td class="py-3 px-4 text-slate-500 text-xs whitespace-nowrap">${w.dates}</td>
                     <td class="py-3 px-4">
                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${phaseColors[w.phase].badgeBg} ${phaseColors[w.phase].badgeText}">
-                            ${w.phase}
+                            ${['Taper', 'Recovery'].includes(blockName(w.week)) ? blockName(w.week) : w.phase}
                         </span>
                     </td>
                     <td class="py-3 px-4 text-right font-semibold text-slate-800">${w.km} km</td>
@@ -874,7 +874,7 @@ ${doneLine(weekNumber, idx)}
                             ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white">RACE</span>'
                             : (w.deload
                                 ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700">DELOAD</span>'
-                                : '<span class="text-[11px] font-medium text-emerald-600">Build</span>')}
+                                : '<span class="text-[11px] font-medium text-emerald-600">Train</span>')}
                     </td>
                 </tr>
             `;
@@ -884,14 +884,25 @@ ${doneLine(weekNumber, idx)}
                 const planned = weeks.reduce((sum, w) => sum + w.km, 0);
                 return `<tr class="bg-slate-50"><td colspan="8" class="p-0">
                     <button type="button" id="block-${b}" aria-expanded="${open}" onclick="toggleBlock(${b})" class="w-full text-left py-3 px-4 font-semibold text-slate-800">
-                        ${open ? '▾' : '▸'} ${first === last ? `Week ${first}` : `Weeks ${first}–${last}`}
+                        ${open ? '▾' : '▸'} ${blockName(first)}
+                        <span class="font-normal text-sm">${first === last ? `Week ${first}` : `Weeks ${first}–${last}`}</span>
                         <span class="font-normal text-xs text-slate-500">· ${weeks[0].dates.split(' – ')[0]} to ${weeks[weeks.length - 1].dates.split(' – ')[1]} · ${planned} km</span>
                     </button></td></tr>` + (open ? weeks.map(rowHtml).join('') : '');
             }).join('');
         }
 
-        // Only the current 4-week block starts open
-        const openBlocks = new Set([Math.ceil(Math.min(30, Math.max(1, Math.floor((Date.now() - Date.UTC(2027, 0, 4)) / 604800000) + 1)) / 4)]);
+        // Overview groups by phase, in date order, with a taper and recovery around Race 1
+        function blockName(week) {
+            if (week <= 12) return 'Base';
+            if (week === 16 || week === 17 || week >= 28) return 'Taper';
+            return week === 18 ? 'Recovery' : 'Build';
+        }
+        function blockStart(week) {
+            while (week > 1 && blockName(week - 1) === blockName(week)) week--;
+            return week;
+        }
+        // Only the current phase starts open
+        const openBlocks = new Set([blockStart(Math.min(30, Math.max(1, Math.floor((Date.now() - Date.UTC(2027, 0, 4)) / 604800000) + 1)))]);
         function toggleBlock(b) {
             openBlocks.has(b) ? openBlocks.delete(b) : openBlocks.add(b);
             renderTable();

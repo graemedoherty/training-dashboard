@@ -85,8 +85,26 @@ header{top:env(safe-area-inset-top,0px)!important}
                 <button onclick="filterPhase('Threshold')" id="btn-Threshold" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 hover:text-amber-700">2. Threshold</button>
                 <button onclick="filterPhase('Peak')" id="btn-Peak" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-700">3. Peak</button>
                 <button onclick="filterPhase('Taper')" id="btn-Taper" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-700">4. Taper</button>
+                <button type="button" onclick="toggleReview()" id="review-btn" aria-expanded="false" aria-controls="review-panel" class="ml-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700">Sunday review</button>
                 <button onclick="toggleSettings()" id="settings-btn" aria-expanded="false" aria-controls="settings-panel" class="ml-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700">⚙ Settings</button>
             </div>
+        </div>
+        <div id="review-panel" hidden class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4 overflow-y-auto" style="max-height:60vh">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <p class="text-xs text-slate-500">Send this to Claude every Sunday evening.</p>
+                <button type="button" onclick="copyFrom('review-prompt', this)" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Copy prompt</button>
+            </div>
+            <pre id="review-prompt" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-900 whitespace-pre-wrap">Sunday training review.
+Dashboard: https://claude.ai/artifact/AyGq2YzyfwuNEngftQzH7V
+Repo: graemedoherty/training-dashboard
+
+1. Pull this week's Strava activities, including heart rate.
+2. Compare them with the plan: distance, long run, key session,
+   and whether easy runs stayed at or under 140 bpm.
+3. Ask me how I slept, how my legs feel and about any pain.
+4. Suggest changes to the coming weeks and explain why.
+   Don't increase volume to make up for missed runs.
+5. Once I agree, update the dashboard and open a PR.</pre>
         </div>
         <div id="settings-panel" hidden class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
             <p class="text-xs font-medium text-slate-500 mb-2">Theme</p>
@@ -994,6 +1012,11 @@ ${doneLine(weekNumber, idx)}
             try { localStorage.setItem('theme', key); } catch (e) {}
             applyTheme(); renderVolumeChart(); renderPhaseChart();
             document.getElementById(`theme-${key}`).focus({ preventScroll: true });
+        }
+        function toggleReview() {
+            const panel = document.getElementById('review-panel');
+            panel.hidden = !panel.hidden;
+            document.getElementById('review-btn').setAttribute('aria-expanded', !panel.hidden);
         }
         function toggleSettings() {
             const panel = document.getElementById('settings-panel');

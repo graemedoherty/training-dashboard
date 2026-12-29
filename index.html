@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0}</style>
 <title>Half Marathon Training Dashboard</title>
-<meta name="claude:search" content="30-week half marathon training plan dashboard with weekly volume charts, daily session cards and Garmin runs synced through Strava, comparing planned and actual kilometres.">
+<meta name="claude:search" content="33-week half marathon training plan dashboard with weekly volume charts, daily session cards and Garmin runs synced through Strava, comparing planned and actual kilometres.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{"slate": {"50": "rgb(var(--slate-50) / <alpha-value>)", "100": "rgb(var(--slate-100) / <alpha-value>)", "200": "rgb(var(--slate-200) / <alpha-value>)", "300": "rgb(var(--slate-300) / <alpha-value>)", "400": "rgb(var(--slate-400) / <alpha-value>)", "500": "rgb(var(--slate-500) / <alpha-value>)", "600": "rgb(var(--slate-600) / <alpha-value>)", "700": "rgb(var(--slate-700) / <alpha-value>)", "800": "rgb(var(--slate-800) / <alpha-value>)", "900": "rgb(var(--slate-900) / <alpha-value>)", "950": "rgb(var(--slate-950) / <alpha-value>)"}, "emerald": {"50": "rgb(var(--emerald-50) / <alpha-value>)", "100": "rgb(var(--emerald-100) / <alpha-value>)", "200": "rgb(var(--emerald-200) / <alpha-value>)", "500": "rgb(var(--emerald-500) / <alpha-value>)", "600": "rgb(var(--emerald-600) / <alpha-value>)", "700": "rgb(var(--emerald-700) / <alpha-value>)", "900": "rgb(var(--emerald-900) / <alpha-value>)"}, "amber": {"50": "rgb(var(--amber-50) / <alpha-value>)", "100": "rgb(var(--amber-100) / <alpha-value>)", "200": "rgb(var(--amber-200) / <alpha-value>)", "500": "rgb(var(--amber-500) / <alpha-value>)", "600": "rgb(var(--amber-600) / <alpha-value>)", "700": "rgb(var(--amber-700) / <alpha-value>)", "900": "rgb(var(--amber-900) / <alpha-value>)"}, "rose": {"50": "rgb(var(--rose-50) / <alpha-value>)", "100": "rgb(var(--rose-100) / <alpha-value>)", "200": "rgb(var(--rose-200) / <alpha-value>)", "500": "rgb(var(--rose-500) / <alpha-value>)", "600": "rgb(var(--rose-600) / <alpha-value>)", "700": "rgb(var(--rose-700) / <alpha-value>)", "900": "rgb(var(--rose-900) / <alpha-value>)"}, "indigo": {"50": "rgb(var(--indigo-50) / <alpha-value>)", "100": "rgb(var(--indigo-100) / <alpha-value>)", "200": "rgb(var(--indigo-200) / <alpha-value>)", "500": "rgb(var(--indigo-500) / <alpha-value>)", "600": "rgb(var(--indigo-600) / <alpha-value>)", "700": "rgb(var(--indigo-700) / <alpha-value>)", "900": "rgb(var(--indigo-900) / <alpha-value>)"}, "sky": {"50": "rgb(var(--sky-50) / <alpha-value>)", "100": "rgb(var(--sky-100) / <alpha-value>)", "200": "rgb(var(--sky-200) / <alpha-value>)", "500": "rgb(var(--sky-500) / <alpha-value>)", "600": "rgb(var(--sky-600) / <alpha-value>)", "700": "rgb(var(--sky-700) / <alpha-value>)", "900": "rgb(var(--sky-900) / <alpha-value>)"}, "teal": {"50": "rgb(var(--teal-50) / <alpha-value>)", "100": "rgb(var(--teal-100) / <alpha-value>)", "200": "rgb(var(--teal-200) / <alpha-value>)", "500": "rgb(var(--teal-500) / <alpha-value>)", "600": "rgb(var(--teal-600) / <alpha-value>)", "700": "rgb(var(--teal-700) / <alpha-value>)", "900": "rgb(var(--teal-900) / <alpha-value>)"}}}}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -73,10 +73,10 @@ header{top:env(safe-area-inset-top,0px)!important}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm">30W</span>
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm">33W</span>
                     <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Half Marathon Training Dashboard</h1>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Start: <span class="font-semibold text-emerald-600 dark:text-emerald-400">Jan 4 (Big MAF Base)</span> &bull; Race 1: <span class="font-semibold text-amber-600 dark:text-amber-400">May 2 (Sub-1:40)</span> &bull; Race 2: <span class="font-semibold text-rose-600 dark:text-rose-400">Aug 1 (Sub-1:35)</span></p>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Start: <span class="font-semibold text-emerald-600 dark:text-emerald-400">Jan 4 (Big MAF Base)</span> &bull; Race 1: <span class="font-semibold text-amber-600 dark:text-amber-400">May 2 (Sub-1:40)</span> &bull; Race 2: <span class="font-semibold text-rose-600 dark:text-rose-400">Aug 21 (Sub-1:35)</span></p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="filterPhase('all')" id="btn-all" class="phase-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-900 dark:bg-indigo-600 text-white">All Phases</button>
@@ -100,7 +100,7 @@ header{top:env(safe-area-inset-top,0px)!important}
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Volume</p>
                 <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1" id="kpi-total-km">0 km</p>
-                <p class="text-xs text-slate-500 mt-1">Across 30 weeks (Jan 4 – Aug 1)</p>
+                <p class="text-xs text-slate-500 mt-1">Across 33 weeks (Jan 4 – Aug 21)</p>
             </div>
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Peak Week</p>
@@ -113,9 +113,9 @@ header{top:env(safe-area-inset-top,0px)!important}
                 <p class="text-xs text-slate-500 mt-1">4:44 min/km target pace (W17)</p>
             </div>
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
-                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Race 2 (Aug 1, 2027)</p>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Race 2 (Aug 21, 2027)</p>
                 <p class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">Sub-1:35</p>
-                <p class="text-xs text-slate-500 mt-1">4:30 min/km target pace (W30)</p>
+                <p class="text-xs text-slate-500 mt-1">4:30 min/km target pace (W33)</p>
             </div>
         </section>
 
@@ -188,10 +188,10 @@ header{top:env(safe-area-inset-top,0px)!important}
             </div>
         </section>
 
-        <!-- Full 30-Week Tabular Overview -->
+        <!-- Full 33-Week Tabular Overview -->
         <details open class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <summary class="p-5 border-b border-slate-100 cursor-pointer">
-                <h2 class="inline text-base font-semibold text-slate-900">Complete 30-Week Overview Table</h2>
+                <h2 class="inline text-base font-semibold text-slate-900">Complete 33-Week Overview Table</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Starts Monday, Jan 4, 2027. Deload weeks (every 4th week) are highlighted to clearly show recovery drops.</p>
             </summary>
             <div class="overflow-x-auto">
@@ -312,7 +312,7 @@ header{top:env(safe-area-inset-top,0px)!important}
     </div>
 
     <script>
-        // --- 30-WEEK TRAINING PLAN DATA (Jan 4 – Aug 1, 2027: Big MAF Base + Dual Peak) ---
+        // --- 33-WEEK TRAINING PLAN DATA (Jan 4 – Aug 21, 2027: Big MAF Base + Dual Peak) ---
         // Every 4th week (4, 8, 12, 16, 20, 24, 28) is a Deload / Recovery week.
         const trainingPlan = [
             // PHASE 1: EXTENDED MAF BASE BUILDING (Weeks 1-12) - Strictly <= 140 BPM
@@ -337,21 +337,26 @@ header{top:env(safe-area-inset-top,0px)!important}
             { week: 17, dates: "Apr 26 – May 2", phase: "Threshold", km: 34, deload: false, keyWorkout: "2 x 1 km @ 4:44/km (Wed)", longRun: "RACE 1: 21.1 km (Sub-1:40!)", focus: "RACE 1 (SUN MAY 2): Target Sub-1:40 (4:44 min/km)." },
             { week: 18, dates: "May 3 – May 9", phase: "Threshold", km: 16, deload: false, keyWorkout: "Rest (no running)", longRun: "8 km Easy Recovery", focus: "RECOVERY: rest first, then a few short easy runs." },
 
-            // PHASE 3: SUB-1:35 BUILD & PEAK (Weeks 19-27) - Target 4:30 min/km
-            { week: 19, dates: "May 10 – May 16", phase: "Threshold", km: 40, deload: false, keyWorkout: "25 min Tempo @ 4:35/km", longRun: "14 km Easy/MAF", focus: "Ease back in and introduce Sub-1:35 pace work." },
-            { week: 20, dates: "May 17 – May 23", phase: "Threshold", km: 46, deload: false, keyWorkout: "4 x 1 km @ 4:30/km (Easy)", longRun: "15 km Easy/MAF", focus: "Build back towards full volume before the Peak block." },
-            { week: 21, dates: "May 24 – May 30", phase: "Peak", km: 54, deload: false, keyWorkout: "3 x 10 min @ 4:30/km (2m jog)", longRun: "18 km Progression Run", focus: "Teach legs to hold 4:30 min/km comfortably." },
-            { week: 22, dates: "May 31 – Jun 6", phase: "Peak", km: 58, deload: false, keyWorkout: "6 x 1 km @ 4:15/km (10K/VO2)", longRun: "19 km (last 5 km @ 4:30/km)", focus: "VO2 max boost + Sub-1:35 fatigue resistance." },
-            { week: 23, dates: "Jun 7 – Jun 13", phase: "Peak", km: 60, deload: false, keyWorkout: "3 x 3 km @ 4:30/km (90s jog)", longRun: "20 km Easy/MAF", focus: "Dial in exact race-day fueling and 4:30/km rhythm." },
-            { week: 24, dates: "Jun 14 – Jun 20", phase: "Peak", km: 44, deload: true, keyWorkout: "4 x 1 km @ 4:30/km (relaxed)", longRun: "14 km Easy/MAF", focus: "DELOAD: Mid-peak recovery week to prevent overtraining." },
-            { week: 25, dates: "Jun 21 – Jun 27", phase: "Peak", km: 64, deload: false, keyWorkout: "10 km Continuous @ 4:30/km", longRun: "22 km Peak Long Run", focus: "PEAK WEEK: Highest overall mileage of the 30-week build." },
-            { week: 26, dates: "Jun 28 – Jul 4", phase: "Peak", km: 60, deload: false, keyWorkout: "2 x 5 km @ 4:30/km (2m jog)", longRun: "21 km (8 km @ 4:30/km)", focus: "Simulate Sub-1:35 effort inside your long run." },
-            { week: 27, dates: "Jul 5 – Jul 11", phase: "Peak", km: 56, deload: false, keyWorkout: "3 x 2 km @ 4:30/km + Strides", longRun: "18 km (last 4 km @ 4:30/km)", focus: "Final race-specific tune-up before tapering." },
+            // PHASE 3: REBUILD AFTER DUBLIN (Weeks 19-23)
+            { week: 19, dates: "May 10 – May 16", phase: "Threshold", km: 26, deload: false, keyWorkout: "Easy MAF (No speed work)", longRun: "10 km Easy/MAF", focus: "REBUILD: easy running only as your legs come back from Dublin." },
+            { week: 20, dates: "May 17 – May 23", phase: "Threshold", km: 34, deload: false, keyWorkout: "MAF Easy + 6x100m Strides", longRun: "12 km Easy/MAF", focus: "REBUILD: add volume and a little leg speed." },
+            { week: 21, dates: "May 24 – May 30", phase: "Threshold", km: 40, deload: false, keyWorkout: "20 min Light Tempo @ 4:44/km", longRun: "14 km Easy/MAF", focus: "REBUILD: first gentle tempo since Dublin." },
+            { week: 22, dates: "May 31 – Jun 6", phase: "Threshold", km: 46, deload: false, keyWorkout: "4 x 1 km @ 4:30/km (Easy)", longRun: "16 km Easy/MAF", focus: "First taste of Stockholm pace, kept comfortable." },
+            { week: 23, dates: "Jun 7 – Jun 13", phase: "Threshold", km: 36, deload: true, keyWorkout: "MAF Easy + 6x100m Strides", longRun: "12 km Easy/MAF", focus: "DELOAD: absorb the rebuild before the Stockholm block." },
 
-            // PHASE 4: TAPER & A-RACE (Weeks 28-30) -> RACE 2: AUG 1 (W30)
-            { week: 28, dates: "Jul 12 – Jul 18", phase: "Taper", km: 42, deload: true, keyWorkout: "3 x 1.5 km @ 4:30/km", longRun: "14 km Easy/MAF", focus: "DELOAD & TAPER: ~35% drop from peak. Keep legs snappy." },
-            { week: 29, dates: "Jul 19 – Jul 25", phase: "Taper", km: 32, deload: false, keyWorkout: "4 x 1 km @ 4:30/km (fresh)", longRun: "10 km Easy/MAF", focus: "Maintain sharpness while clearing residual fatigue." },
-            { week: 30, dates: "Jul 26 – Aug 1", phase: "Taper", km: 34, deload: false, keyWorkout: "2 x 1 km @ 4:30/km (Wed)", longRun: "RACE 2: 21.1 km (Sub-1:35!)", focus: "A-RACE (SUN AUG 1): Target Sub-1:35 (4:30/km)!" }
+            // PHASE 4: STOCKHOLM BLOCK (Weeks 24-30), target 4:30 min/km
+            { week: 24, dates: "Jun 14 – Jun 20", phase: "Peak", km: 48, deload: false, keyWorkout: "5 x 1 km @ 4:30/km (relaxed)", longRun: "16 km (last 3 km @ 4:30/km)", focus: "STOCKHOLM BLOCK: race pace enters the long run." },
+            { week: 25, dates: "Jun 21 – Jun 27", phase: "Peak", km: 52, deload: false, keyWorkout: "3 x 2 km @ 4:30/km (2m jog)", longRun: "17 km (last 4 km @ 4:30/km)", focus: "Longer repeats at 4:30/km." },
+            { week: 26, dates: "Jun 28 – Jul 4", phase: "Peak", km: 56, deload: false, keyWorkout: "6 x 1 km @ 4:15/km (10K/VO2)", longRun: "18 km Progression Run", focus: "Top-end speed to make 4:30/km feel easier." },
+            { week: 27, dates: "Jul 5 – Jul 11", phase: "Peak", km: 42, deload: true, keyWorkout: "4 x 1 km @ 4:30/km (relaxed)", longRun: "14 km Easy/MAF", focus: "DELOAD: freshen up before the biggest weeks." },
+            { week: 28, dates: "Jul 12 – Jul 18", phase: "Peak", km: 55, deload: false, keyWorkout: "3 x 3 km @ 4:30/km (90s jog)", longRun: "19 km (last 6 km @ 4:30/km)", focus: "More time at 4:30/km, midweek and Sunday." },
+            { week: 29, dates: "Jul 19 – Jul 25", phase: "Peak", km: 60, deload: false, keyWorkout: "2 x 5 km @ 4:30/km (2m jog)", longRun: "21 km (8 km @ 4:30/km)", focus: "Rehearse race fuelling inside the long run." },
+            { week: 30, dates: "Jul 26 – Aug 1", phase: "Peak", km: 63, deload: false, keyWorkout: "6 x 1 km @ 4:15/km (10K/VO2)", longRun: "22 km (10 km @ 4:30/km)", focus: "PEAK WEEK: highest volume and longest race-pace finish." },
+
+            // PHASE 5: TAPER & A-RACE (Weeks 31-33), Stockholm Sat Aug 21
+            { week: 31, dates: "Aug 2 – Aug 8", phase: "Taper", km: 50, deload: false, keyWorkout: "3 x 2 km @ 4:30/km + Strides", longRun: "17 km (last 5 km @ 4:30/km)", focus: "TAPER: volume comes down, race pace stays." },
+            { week: 32, dates: "Aug 9 – Aug 15", phase: "Taper", km: 38, deload: false, keyWorkout: "4 x 1 km @ 4:30/km (fresh)", longRun: "12 km Easy/MAF", focus: "TAPER: keep sharp and arrive fresh." },
+            { week: 33, dates: "Aug 16 – Aug 22", phase: "Taper", km: 34, deload: false, keyWorkout: "2 x 1 km @ 4:30/km (Wed)", longRun: "RACE 2: 21.1 km (Sub-1:35!)", focus: "A-RACE (SAT AUG 21): Target Sub-1:35 (4:30/km)!" }
         ];
 
         // Phase color palette helper
@@ -375,15 +380,28 @@ header{top:env(safe-area-inset-top,0px)!important}
         // Calculate daily breakdown dynamically from weekly km
         // 2 km run to Parkrun, added to every Parkrun week (not race weeks or the recovery week)
         const PARKRUN_WARMUP = 2;
-        trainingPlan.forEach(w => { if (![17, 18, 30].includes(w.week)) w.km += PARKRUN_WARMUP; });
+        trainingPlan.forEach(w => { if (![17, 18, 33].includes(w.week)) w.km += PARKRUN_WARMUP; });
 
         function getDailyBreakdown(weekData) {
             // weekData.km includes the Parkrun warm-up; the other days split what is left
             const total = weekData.km - PARKRUN_WARMUP;
             const isRace1Week = weekData.week === 17;
-            const isRace2Week = weekData.week === 30;
+            const isRace2Week = weekData.week === 33;
 
-            if (isRace1Week || isRace2Week) {
+            // Stockholm is on a Saturday
+            if (isRace2Week) {
+                return [
+                    { day: "Mon", type: "Rest", title: "Rest & Mobility", dist: "0 km", desc: "Full recovery & hydration." },
+                    { day: "Tue", type: "Easy", title: "Easy Run + Strides", dist: "5 km", desc: "Very easy MAF + 4 strides." },
+                    { day: "Wed", type: "Workout", title: "Race Sharpener", dist: "5 km", desc: weekData.keyWorkout },
+                    { day: "Thu", type: "Rest", title: "Rest / Travel", dist: "0 km", desc: "Eat and hydrate well." },
+                    { day: "Fri", type: "Easy", title: "Shakeout Jog", dist: "3 km", desc: "Very easy 15–20 min jog + 3 strides." },
+                    { day: "Sat", type: "Race", title: "RACE 2: Stockholm Half", dist: "21.1 km", desc: "Sub-1:35 (4:30/km)" },
+                    { day: "Sun", type: "Rest", title: "Rest & Celebrate", dist: "0 km", desc: "Walk and enjoy it." }
+                ];
+            }
+
+            if (isRace1Week) {
                 const targetPace = isRace1Week ? "Sub-1:40 (4:44/km)" : "Sub-1:35 (4:30/km)";
                 return [
                     { day: "Mon", type: "Rest", title: "Rest & Mobility", dist: "0 km", desc: "Full recovery & hydration." },
@@ -421,8 +439,8 @@ header{top:env(safe-area-inset-top,0px)!important}
                 : (weekData.deload ? "Relaxed Parkrun (moderate effort)." : "5 km Parkrun (tempo / controlled fast effort).");
 
             // No fast Parkrun the day before a pace long run, or the week before a race
-            const easyParkrun = weekData.phase !== "Base" && (/@|Progression/.test(weekData.longRun) || weekData.week === 29);
-            const raceNear = weekData.deload || weekData.week === 29;
+            const easyParkrun = weekData.phase !== "Base" && (/@|Progression/.test(weekData.longRun) || weekData.week === 32);
+            const raceNear = weekData.deload || weekData.week >= 31;
 
             return [
                 { day: "Mon", type: "Rest", title: "Rest & Recovery", dist: "0 km", desc: "Mobility, foam rolling, sleep." },
@@ -444,7 +462,7 @@ header{top:env(safe-area-inset-top,0px)!important}
         }
 
         // Race day lines and the month row, placed from the chart's own scale
-        const RACES = { 17: 'Race 1', 30: 'Race 2' };
+        const RACES = { 17: 'Race 1', 33: 'Race 2' };
         const monthOf = n => new Date(Date.UTC(2027, 0, 7) + (n - 1) * 604800000).toLocaleString('en-IE', { month: 'short', timeZone: 'UTC' });
         const cssColor = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         const isDarkNow = () => document.documentElement.classList.contains('dark');
@@ -889,7 +907,7 @@ ${doneLine(weekNumber, idx)}
                     return {
                         target: "Very light / Rest",
                         structure: `${dayObj.desc}`,
-                        why: "Adaptation happens when you rest, not when you run. Taking recovery days seriously keeps you healthy across all 30 weeks."
+                        why: "Adaptation happens when you rest, not when you run. Taking recovery days seriously keeps you healthy across all 33 weeks."
                     };
             }
         }
@@ -1056,7 +1074,7 @@ ${doneLine(weekNumber, idx)}
 <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">${w.keyWorkout}</td>
                     <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">${w.longRun}</td>
                     <td class="py-3 px-4 text-center">
-                        ${w.week === 17 || w.week === 30
+                        ${w.week === 17 || w.week === 33
                             ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white">RACE</span>'
                             : (w.deload
                                 ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700">DELOAD</span>'
@@ -1080,7 +1098,7 @@ ${doneLine(weekNumber, idx)}
         // Overview groups by phase, in date order, with a taper and recovery around Race 1
         function blockName(week) {
             if (week <= 12) return 'Base';
-            if (week === 16 || week === 17 || week >= 28) return 'Taper';
+            if (week === 16 || week === 17 || week >= 31) return 'Taper';
             return week === 18 ? 'Recovery' : 'Build';
         }
         function blockStart(week) {
@@ -1088,7 +1106,7 @@ ${doneLine(weekNumber, idx)}
             return week;
         }
         // Only the current phase starts open
-        const openBlocks = new Set([blockStart(Math.min(30, Math.max(1, Math.floor((Date.now() - Date.UTC(2027, 0, 4)) / 604800000) + 1)))]);
+        const openBlocks = new Set([blockStart(Math.min(33, Math.max(1, Math.floor((Date.now() - Date.UTC(2027, 0, 4)) / 604800000) + 1)))]);
         function toggleBlock(b) {
             openBlocks.has(b) ? openBlocks.delete(b) : openBlocks.add(b);
             renderTable();
@@ -1157,7 +1175,7 @@ ${doneLine(weekNumber, idx)}
             document.getElementById('sync-stats').innerHTML = runs ? [
                 stat('This week', `${sumKm(thisWeek)} km`, planned ? `of ${planned.km} km planned` : `${thisWeek.length} run(s)`),
                 stat('Last 4 full weeks, average', `${(sumKm(last4) / 4).toFixed(1)} km`, `Week 1 asks for ${trainingPlan[0].km} km`),
-                stat('Plan', toStart > 0 ? `${toStart} days` : (planned ? `Week ${wk}` : 'Finished'), toStart > 0 ? 'until Week 1 starts' : 'of 30')
+                stat('Plan', toStart > 0 ? `${toStart} days` : (planned ? `Week ${wk}` : 'Finished'), toStart > 0 ? 'until Week 1 starts' : 'of 33')
             ].join('') : '';
             document.getElementById('sync-runs').innerHTML = (runs || []).slice(0, 6).map(r =>
                 `<li class="py-2 flex flex-wrap justify-between gap-2"><span class="min-w-0 text-slate-700">${esc(r.date)} · ${esc(r.name)}</span><span class="font-semibold text-slate-900">${r.km.toFixed(2)} km · ${pace(r)}</span></li>`
@@ -1220,7 +1238,7 @@ ${doneLine(weekNumber, idx)}
             renderVolumeChart();
             renderPhaseChart();
             const now = Math.floor((Date.parse(todayIso()) - PLAN_START) / (7 * DAY)) + 1;
-            renderWeekDetails(Math.min(30, Math.max(1, now)));
+            renderWeekDetails(Math.min(33, Math.max(1, now)));
             renderTable();
             startSync();
         };

@@ -1,6 +1,6 @@
 # Half Marathon Training Dashboard
 
-A 30-week plan starting Monday 4 January 2027, with races on 2 May and 1 August.
+A 33-week plan starting Monday 4 January 2027, with races on 2 May and 21 August.
 
 ## Publish with GitHub Pages
 Settings > Pages > Source: "Deploy from a branch" > branch `main`, folder `/ (root)` > Save.

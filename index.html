@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0}</style>
 <title>Half Marathon Training Dashboard</title>
-<meta name="claude:search" content="33-week half marathon training plan dashboard with weekly volume charts, daily session cards and Garmin runs synced through Strava, comparing planned and actual kilometres.">
+<meta name="claude:search" content="35-week half marathon training plan dashboard with weekly volume charts, daily session cards and Garmin runs synced through Strava, comparing planned and actual kilometres.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{"slate": {"50": "rgb(var(--slate-50) / <alpha-value>)", "100": "rgb(var(--slate-100) / <alpha-value>)", "200": "rgb(var(--slate-200) / <alpha-value>)", "300": "rgb(var(--slate-300) / <alpha-value>)", "400": "rgb(var(--slate-400) / <alpha-value>)", "500": "rgb(var(--slate-500) / <alpha-value>)", "600": "rgb(var(--slate-600) / <alpha-value>)", "700": "rgb(var(--slate-700) / <alpha-value>)", "800": "rgb(var(--slate-800) / <alpha-value>)", "900": "rgb(var(--slate-900) / <alpha-value>)", "950": "rgb(var(--slate-950) / <alpha-value>)"}, "emerald": {"50": "rgb(var(--emerald-50) / <alpha-value>)", "100": "rgb(var(--emerald-100) / <alpha-value>)", "200": "rgb(var(--emerald-200) / <alpha-value>)", "500": "rgb(var(--emerald-500) / <alpha-value>)", "600": "rgb(var(--emerald-600) / <alpha-value>)", "700": "rgb(var(--emerald-700) / <alpha-value>)", "900": "rgb(var(--emerald-900) / <alpha-value>)"}, "amber": {"50": "rgb(var(--amber-50) / <alpha-value>)", "100": "rgb(var(--amber-100) / <alpha-value>)", "200": "rgb(var(--amber-200) / <alpha-value>)", "500": "rgb(var(--amber-500) / <alpha-value>)", "600": "rgb(var(--amber-600) / <alpha-value>)", "700": "rgb(var(--amber-700) / <alpha-value>)", "900": "rgb(var(--amber-900) / <alpha-value>)"}, "rose": {"50": "rgb(var(--rose-50) / <alpha-value>)", "100": "rgb(var(--rose-100) / <alpha-value>)", "200": "rgb(var(--rose-200) / <alpha-value>)", "500": "rgb(var(--rose-500) / <alpha-value>)", "600": "rgb(var(--rose-600) / <alpha-value>)", "700": "rgb(var(--rose-700) / <alpha-value>)", "900": "rgb(var(--rose-900) / <alpha-value>)"}, "indigo": {"50": "rgb(var(--indigo-50) / <alpha-value>)", "100": "rgb(var(--indigo-100) / <alpha-value>)", "200": "rgb(var(--indigo-200) / <alpha-value>)", "500": "rgb(var(--indigo-500) / <alpha-value>)", "600": "rgb(var(--indigo-600) / <alpha-value>)", "700": "rgb(var(--indigo-700) / <alpha-value>)", "900": "rgb(var(--indigo-900) / <alpha-value>)"}, "sky": {"50": "rgb(var(--sky-50) / <alpha-value>)", "100": "rgb(var(--sky-100) / <alpha-value>)", "200": "rgb(var(--sky-200) / <alpha-value>)", "500": "rgb(var(--sky-500) / <alpha-value>)", "600": "rgb(var(--sky-600) / <alpha-value>)", "700": "rgb(var(--sky-700) / <alpha-value>)", "900": "rgb(var(--sky-900) / <alpha-value>)"}, "teal": {"50": "rgb(var(--teal-50) / <alpha-value>)", "100": "rgb(var(--teal-100) / <alpha-value>)", "200": "rgb(var(--teal-200) / <alpha-value>)", "500": "rgb(var(--teal-500) / <alpha-value>)", "600": "rgb(var(--teal-600) / <alpha-value>)", "700": "rgb(var(--teal-700) / <alpha-value>)", "900": "rgb(var(--teal-900) / <alpha-value>)"}}}}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -41,6 +41,7 @@
 :root[data-palette="neon"] .bg-\[\#cbd5e1\]{background-color:#4a5199}
 :root[data-palette="neon"] ::-webkit-scrollbar-thumb{background:#3d46a5!important}
 [hidden]{display:none!important}
+:root[data-palette="neon"] .bg-\[\#06b6d4\]{background-color:#4ee6c8}
 :root{color-scheme:light}
 body{background:rgb(var(--slate-50))}
 .dark{color-scheme:dark}
@@ -73,7 +74,7 @@ header{top:env(safe-area-inset-top,0px)!important}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm">33W</span>
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm">35W</span>
                     <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Half Marathon Training Dashboard</h1>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Start: <span class="font-semibold text-emerald-600 dark:text-emerald-400">Jan 4 (Big MAF Base)</span> &bull; Race 1: <span class="font-semibold text-amber-600 dark:text-amber-400">May 2 (Sub-1:40)</span> &bull; Race 2: <span class="font-semibold text-rose-600 dark:text-rose-400">Aug 21 (Sub-1:35)</span></p>
@@ -96,16 +97,27 @@ header{top:env(safe-area-inset-top,0px)!important}
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         <!-- KPI Summary Cards -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Volume</p>
                 <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1" id="kpi-total-km">0 km</p>
-                <p class="text-xs text-slate-500 mt-1">Across 33 weeks (Jan 4 – Aug 21)</p>
+                <p class="text-xs text-slate-500 mt-1">Across 35 weeks (Jan 4 – Sep 5)</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
-                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Peak Week</p>
-                <p class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1" id="kpi-peak-km">0 km</p>
-                <p class="text-xs text-slate-500 mt-1">Highest mileage (W25)</p>
+            <div class="col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center gap-x-5 gap-y-3">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Peak Week</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1" id="kpi-peak-km">0 km</p>
+                    <p class="text-xs text-slate-500 mt-1">Highest mileage (W30)</p>
+                </div>
+                <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+                    <div class="relative shrink-0" style="width:96px;height:96px">
+                        <canvas id="phaseChart" aria-label="Volume by training phase"></canvas>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Volume by phase</p>
+                        <div class="space-y-0.5 text-xs text-slate-600" id="phase-legend-summary"></div>
+                    </div>
+                </div>
             </div>
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Race 1 (May 2, 2027)</p>
@@ -120,9 +132,9 @@ header{top:env(safe-area-inset-top,0px)!important}
         </section>
 
         <!-- Charts Grid -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section>
             <!-- Weekly Volume Bar Chart -->
-            <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                     <div>
                         <h2 class="text-base font-semibold text-slate-900">Weekly Running Volume (km)</h2>
@@ -133,26 +145,13 @@ header{top:env(safe-area-inset-top,0px)!important}
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]"></span>Threshold</span>
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#f43f5e]"></span>Peak</span>
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#6366f1]"></span>Taper</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#06b6d4]"></span>Recovery</span>
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#cbd5e1] border border-[#64748b]"></span>Deload</span>
 <span class="flex items-center gap-1"><span class="w-3 border-t-2 border-dashed border-[#e11d48]"></span>Race week</span>
                     </div>
                 </div>
-                <div class="relative w-full flex-1 min-h-[280px]">
+                <div class="relative w-full h-[320px]">
                     <canvas id="volumeChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Phase Distribution Doughnut Chart -->
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
-                <div class="mb-4">
-                    <h2 class="text-base font-semibold text-slate-900">Volume by Training Phase</h2>
-                    <p class="text-xs text-slate-500">Distribution of total kilometers across the 4 phases.</p>
-                </div>
-                <div class="relative w-full flex-1 min-h-[220px] flex items-center justify-center">
-                    <canvas id="phaseChart"></canvas>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600" id="phase-legend-summary">
-                    <!-- Populated by JS -->
                 </div>
             </div>
         </section>
@@ -188,10 +187,10 @@ header{top:env(safe-area-inset-top,0px)!important}
             </div>
         </section>
 
-        <!-- Full 33-Week Tabular Overview -->
+        <!-- Full 35-Week Tabular Overview -->
         <details open class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <summary class="p-5 border-b border-slate-100 cursor-pointer">
-                <h2 class="inline text-base font-semibold text-slate-900">Complete 33-Week Overview Table</h2>
+                <h2 class="inline text-base font-semibold text-slate-900">Complete 35-Week Overview Table</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Starts Monday, Jan 4, 2027. Deload weeks (every 4th week) are highlighted to clearly show recovery drops.</p>
             </summary>
             <div class="overflow-x-auto">
@@ -312,7 +311,7 @@ header{top:env(safe-area-inset-top,0px)!important}
     </div>
 
     <script>
-        // --- 33-WEEK TRAINING PLAN DATA (Jan 4 – Aug 21, 2027: Big MAF Base + Dual Peak) ---
+        // --- 35-WEEK TRAINING PLAN DATA (Jan 4 – Sep 5, 2027: Big MAF Base + Dual Peak) ---
         // Every 4th week (4, 8, 12, 16, 20, 24, 28) is a Deload / Recovery week.
         const trainingPlan = [
             // PHASE 1: EXTENDED MAF BASE BUILDING (Weeks 1-12) - Strictly <= 140 BPM
@@ -335,7 +334,7 @@ header{top:env(safe-area-inset-top,0px)!important}
             { week: 15, dates: "Apr 12 – Apr 18", phase: "Threshold", km: 52, deload: false, keyWorkout: "2 x 4 km @ 4:44/km (2m jog)", longRun: "19 km (last 6 km @ 4:44/km)", focus: "Final big workout week before Race 1 mini-taper." },
             { week: 16, dates: "Apr 19 – Apr 25", phase: "Threshold", km: 38, deload: true, keyWorkout: "3 x 2 km @ 4:44/km (fresh)", longRun: "12 km Easy/MAF", focus: "DELOAD / MINI-TAPER: Freshen legs for Race 1." },
             { week: 17, dates: "Apr 26 – May 2", phase: "Threshold", km: 34, deload: false, keyWorkout: "2 x 1 km @ 4:44/km (Wed)", longRun: "RACE 1: 21.1 km (Sub-1:40!)", focus: "RACE 1 (SUN MAY 2): Target Sub-1:40 (4:44 min/km)." },
-            { week: 18, dates: "May 3 – May 9", phase: "Threshold", km: 16, deload: false, keyWorkout: "Rest (no running)", longRun: "8 km Easy Recovery", focus: "RECOVERY: rest first, then a few short easy runs." },
+            { week: 18, dates: "May 3 – May 9", phase: "Recovery", km: 16, deload: false, keyWorkout: "Rest (no running)", longRun: "8 km Easy Recovery", focus: "RECOVERY: rest first, then a few short easy runs." },
 
             // PHASE 3: REBUILD AFTER DUBLIN (Weeks 19-23)
             { week: 19, dates: "May 10 – May 16", phase: "Threshold", km: 26, deload: false, keyWorkout: "Easy MAF (No speed work)", longRun: "10 km Easy/MAF", focus: "REBUILD: easy running only as your legs come back from Dublin." },
@@ -356,7 +355,11 @@ header{top:env(safe-area-inset-top,0px)!important}
             // PHASE 5: TAPER & A-RACE (Weeks 31-33), Stockholm Sat Aug 21
             { week: 31, dates: "Aug 2 – Aug 8", phase: "Taper", km: 50, deload: false, keyWorkout: "3 x 2 km @ 4:30/km + Strides", longRun: "17 km (last 5 km @ 4:30/km)", focus: "TAPER: volume comes down, race pace stays." },
             { week: 32, dates: "Aug 9 – Aug 15", phase: "Taper", km: 38, deload: false, keyWorkout: "4 x 1 km @ 4:30/km (fresh)", longRun: "12 km Easy/MAF", focus: "TAPER: keep sharp and arrive fresh." },
-            { week: 33, dates: "Aug 16 – Aug 22", phase: "Taper", km: 34, deload: false, keyWorkout: "2 x 1 km @ 4:30/km (Wed)", longRun: "RACE 2: 21.1 km (Sub-1:35!)", focus: "A-RACE (SAT AUG 21): Target Sub-1:35 (4:30/km)!" }
+            { week: 33, dates: "Aug 16 – Aug 22", phase: "Taper", km: 34, deload: false, keyWorkout: "2 x 1 km @ 4:30/km (Wed)", longRun: "RACE 2: 21.1 km (Sub-1:35!)", focus: "A-RACE (SAT AUG 21): Target Sub-1:35 (4:30/km)!" },
+
+            // PHASE 6: RECOVERY AFTER STOCKHOLM (Weeks 34-35)
+            { week: 34, dates: "Aug 23 – Aug 29", phase: "Recovery", km: 16, deload: false, keyWorkout: "Rest (no running)", longRun: "8 km Easy Recovery", focus: "RECOVERY: rest first, then a few short easy runs." },
+            { week: 35, dates: "Aug 30 – Sep 5", phase: "Recovery", km: 26, deload: false, keyWorkout: "Rest (no running)", longRun: "8 km Easy Recovery", focus: "RECOVERY: easy running only, and enjoy it." }
         ];
 
         // Phase color palette helper
@@ -364,11 +367,12 @@ header{top:env(safe-area-inset-top,0px)!important}
             Base: { main: '#10b981', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700', dot: 'bg-[#10b981]' },
             Threshold: { main: '#f59e0b', badgeBg: 'bg-amber-100', badgeText: 'text-amber-700', dot: 'bg-[#f59e0b]' },
             Peak: { main: '#f43f5e', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700', dot: 'bg-[#f43f5e]' },
-            Taper: { main: '#6366f1', badgeBg: 'bg-indigo-100', badgeText: 'text-indigo-700', dot: 'bg-[#6366f1]' }
+            Taper: { main: '#6366f1', badgeBg: 'bg-indigo-100', badgeText: 'text-indigo-700', dot: 'bg-[#6366f1]' },
+            Recovery: { main: '#06b6d4', badgeBg: 'bg-sky-100', badgeText: 'text-sky-700', dot: 'bg-[#06b6d4]' }
         };
 
         // The Neon theme has its own chart colours; the other themes keep the originals
-        const NEON = { Base: '#27b4ff', Threshold: '#2f66ee', Peak: '#e654ff', Taper: '#8b3cf0', deload: '#4a5199', race: '#b0008e' };
+        const NEON = { Base: '#27b4ff', Threshold: '#2f66ee', Peak: '#e654ff', Taper: '#8b3cf0', Recovery: '#4ee6c8', deload: '#4a5199', race: '#b0008e' };
         const isNeon = () => document.documentElement.dataset.palette === 'neon';
         const phaseMain = p => isNeon() ? NEON[p] : phaseColors[p].main;
         let selectedWeekIndex = 0;
@@ -380,7 +384,7 @@ header{top:env(safe-area-inset-top,0px)!important}
         // Calculate daily breakdown dynamically from weekly km
         // 2 km run to Parkrun, added to every Parkrun week (not race weeks or the recovery week)
         const PARKRUN_WARMUP = 2;
-        trainingPlan.forEach(w => { if (![17, 18, 33].includes(w.week)) w.km += PARKRUN_WARMUP; });
+        trainingPlan.forEach(w => { if (![17, 18, 33, 34, 35].includes(w.week)) w.km += PARKRUN_WARMUP; });
 
         function getDailyBreakdown(weekData) {
             // weekData.km includes the Parkrun warm-up; the other days split what is left
@@ -414,9 +418,21 @@ header{top:env(safe-area-inset-top,0px)!important}
                 ];
             }
 
-            if (weekData.week === 18) {
+            if (weekData.week === 35) {
                 return [
-                    { day: "Mon", type: "Rest", title: "Rest & Recovery", dist: "0 km", desc: "Day after Race 1. Walk and sleep." },
+                    { day: "Mon", type: "Rest", title: "Rest", dist: "0 km", desc: "No running." },
+                    { day: "Tue", type: "Easy", title: "Easy Run", dist: "5 km", desc: "Relaxed, conversational effort." },
+                    { day: "Wed", type: "Strength", title: "Light Strength", dist: "0 km", desc: "Light core/mobility (30m)" },
+                    { day: "Thu", type: "Easy", title: "Easy Run", dist: "6 km", desc: "Relaxed, low heart rate." },
+                    { day: "Fri", type: "Rest", title: "Rest", dist: "0 km", desc: "No running." },
+                    { day: "Sat", type: "Parkrun", title: "Saturday Parkrun", dist: "7 km", desc: "Easy Parkrun (≤140 BPM). No racing yet." },
+                    { day: "Sun", type: "Long", title: "Easy Sunday Run", dist: "8 km", desc: weekData.longRun }
+                ];
+            }
+
+            if (weekData.week === 18 || weekData.week === 34) {
+                return [
+                    { day: "Mon", type: "Rest", title: "Rest & Recovery", dist: "0 km", desc: weekData.week === 18 ? "Day after Race 1. Walk and sleep." : "Walk and sleep." },
                     { day: "Tue", type: "Rest", title: "Rest", dist: "0 km", desc: "No running." },
                     { day: "Wed", type: "Rest", title: "Rest / Mobility", dist: "0 km", desc: "Gentle mobility only." },
                     { day: "Thu", type: "Easy", title: "Recovery Jog", dist: "4 km", desc: "Very easy. Stop if anything hurts." },
@@ -612,7 +628,7 @@ header{top:env(safe-area-inset-top,0px)!important}
         // --- BUILD PHASE DOUGHNUT CHART ---
         function renderPhaseChart() {
             const ctx = document.getElementById('phaseChart').getContext('2d');
-            const phases = ['Base', 'Threshold', 'Peak', 'Taper'];
+            const phases = ['Base', 'Threshold', 'Peak', 'Taper', 'Recovery'];
             const sums = phases.map(p => trainingPlan.filter(w => w.phase === p).reduce((s, w) => s + w.km, 0));
 
             if (phaseChartInstance) {
@@ -907,7 +923,7 @@ ${doneLine(weekNumber, idx)}
                     return {
                         target: "Very light / Rest",
                         structure: `${dayObj.desc}`,
-                        why: "Adaptation happens when you rest, not when you run. Taking recovery days seriously keeps you healthy across all 33 weeks."
+                        why: "Adaptation happens when you rest, not when you run. Taking recovery days seriously keeps you healthy across all 35 weeks."
                     };
             }
         }
@@ -1078,7 +1094,7 @@ ${doneLine(weekNumber, idx)}
                             ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white">RACE</span>'
                             : (w.deload
                                 ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700">DELOAD</span>'
-                                : '<span class="text-[11px] font-medium text-emerald-600">Train</span>')}
+                                : `<span class="text-[11px] font-medium text-emerald-600">${w.phase === 'Recovery' ? 'Recover' : 'Train'}</span>`)}
                     </td>
                 </tr>
             `;
@@ -1098,15 +1114,15 @@ ${doneLine(weekNumber, idx)}
         // Overview groups by phase, in date order, with a taper and recovery around Race 1
         function blockName(week) {
             if (week <= 12) return 'Base';
-            if (week === 16 || week === 17 || week >= 31) return 'Taper';
-            return week === 18 ? 'Recovery' : 'Build';
+            if (week === 16 || week === 17 || (week >= 31 && week <= 33)) return 'Taper';
+            return week === 18 || week >= 34 ? 'Recovery' : 'Build';
         }
         function blockStart(week) {
             while (week > 1 && blockName(week - 1) === blockName(week)) week--;
             return week;
         }
         // Only the current phase starts open
-        const openBlocks = new Set([blockStart(Math.min(33, Math.max(1, Math.floor((Date.now() - Date.UTC(2027, 0, 4)) / 604800000) + 1)))]);
+        const openBlocks = new Set([blockStart(Math.min(35, Math.max(1, Math.floor((Date.now() - Date.UTC(2027, 0, 4)) / 604800000) + 1)))]);
         function toggleBlock(b) {
             openBlocks.has(b) ? openBlocks.delete(b) : openBlocks.add(b);
             renderTable();
@@ -1175,7 +1191,7 @@ ${doneLine(weekNumber, idx)}
             document.getElementById('sync-stats').innerHTML = runs ? [
                 stat('This week', `${sumKm(thisWeek)} km`, planned ? `of ${planned.km} km planned` : `${thisWeek.length} run(s)`),
                 stat('Last 4 full weeks, average', `${(sumKm(last4) / 4).toFixed(1)} km`, `Week 1 asks for ${trainingPlan[0].km} km`),
-                stat('Plan', toStart > 0 ? `${toStart} days` : (planned ? `Week ${wk}` : 'Finished'), toStart > 0 ? 'until Week 1 starts' : 'of 33')
+                stat('Plan', toStart > 0 ? `${toStart} days` : (planned ? `Week ${wk}` : 'Finished'), toStart > 0 ? 'until Week 1 starts' : 'of 35')
             ].join('') : '';
             document.getElementById('sync-runs').innerHTML = (runs || []).slice(0, 6).map(r =>
                 `<li class="py-2 flex flex-wrap justify-between gap-2"><span class="min-w-0 text-slate-700">${esc(r.date)} · ${esc(r.name)}</span><span class="font-semibold text-slate-900">${r.km.toFixed(2)} km · ${pace(r)}</span></li>`
@@ -1238,7 +1254,7 @@ ${doneLine(weekNumber, idx)}
             renderVolumeChart();
             renderPhaseChart();
             const now = Math.floor((Date.parse(todayIso()) - PLAN_START) / (7 * DAY)) + 1;
-            renderWeekDetails(Math.min(33, Math.max(1, now)));
+            renderWeekDetails(Math.min(35, Math.max(1, now)));
             renderTable();
             startSync();
         };

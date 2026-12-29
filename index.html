@@ -373,8 +373,13 @@ header{top:env(safe-area-inset-top,0px)!important}
         let currentModalIcuText = '';
         let currentModalDay = null;
         // Calculate daily breakdown dynamically from weekly km
+        // 2 km run to Parkrun, added to every Parkrun week (not race weeks or the recovery week)
+        const PARKRUN_WARMUP = 2;
+        trainingPlan.forEach(w => { if (![17, 18, 30].includes(w.week)) w.km += PARKRUN_WARMUP; });
+
         function getDailyBreakdown(weekData) {
-            const total = weekData.km;
+            // weekData.km includes the Parkrun warm-up; the other days split what is left
+            const total = weekData.km - PARKRUN_WARMUP;
             const isRace1Week = weekData.week === 17;
             const isRace2Week = weekData.week === 30;
 
@@ -425,7 +430,7 @@ header{top:env(safe-area-inset-top,0px)!important}
                 { day: "Wed", type: "Strength", title: "Strength / Cross", dist: "0 km", desc: raceNear ? "Light core/mobility (30m)" : "Runner strength & core (45m)" },
                 { day: "Thu", type: "Easy", title: "Aerobic MAF Run", dist: `${midEasyDist} km`, desc: "Keep HR strictly ≤ 140 BPM." },
                 { day: "Fri", type: "Easy", title: "Easy Recovery Run", dist: `${shortEasyDist} km`, desc: "Relaxed effort, low heart rate." },
-                { day: "Sat", type: "Parkrun", title: "Saturday Parkrun", dist: `${parkrunDist} km`, desc: easyParkrun ? "Easy Parkrun (≤140 BPM). Save your legs for Sunday." : parkrunDesc },
+                { day: "Sat", type: "Parkrun", title: "Saturday Parkrun", dist: `${parkrunDist + PARKRUN_WARMUP} km`, desc: easyParkrun ? "Easy Parkrun (≤140 BPM). Save your legs for Sunday." : parkrunDesc },
                 { day: "Sun", type: "Long", title: "Sunday Long Run", dist: `${longDist} km`, desc: weekData.longRun }
             ];
         }
@@ -723,7 +728,7 @@ ${doneLine(weekNumber, idx)}
             }
             if (dayObj.type === 'Parkrun') {
                 const hard = !weekData.deload && weekData.phase !== 'Base' && !/^Easy/.test(dayObj.desc);
-                return join(warm('1km'), hard ? '- Parkrun, controlled fast 5km 90-100% Pace' : easy('5km', 'Parkrun'));
+                return join(warm(`${PARKRUN_WARMUP}km`), hard ? '- Parkrun, controlled fast 5km 90-100% Pace' : easy('5km', 'Parkrun'));
             }
             if (dayObj.type === 'Long') {
                 const text = weekData.longRun;
@@ -851,7 +856,7 @@ ${doneLine(weekNumber, idx)}
                         target: isBase || dayObj.desc.startsWith("Easy")
                             ? "≤ 140 BPM (or gentle progression in final 1 km)"
                             : "Controlled Threshold / Steady-Hard (don't redline before Sunday's long run!)",
-                        structure: `1 km easy warm-up jog + 5 km Parkrun community effort (${dayObj.desc}). Cool down with a light walk or easy jog.`,
+                        structure: `2 km easy warm-up jog to Parkrun + 5 km Parkrun community effort (${dayObj.desc}). Cool down with a light walk or easy jog.`,
                         why: isBase || dayObj.desc.startsWith("Easy")
                             ? "Keeps Saturday fun and social while respecting your aerobic base build—just hold back early so your legs stay fresh for Sunday's long run."
                             : "A great weekly rhythm check and social speed stimulus. Avoid going all-out 100% on weeks with a big Sunday long run."

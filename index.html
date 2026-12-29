@@ -683,7 +683,7 @@ header{top:env(safe-area-inset-top,0px)!important}
                     </div>
                     <div class="mt-2">
                         <p class="text-[11px] leading-relaxed opacity-80">${d.desc}</p>
-                        ${['Rest', 'Strength', 'Race'].includes(d.type) ? '' : `<span class="block mt-2">${workoutViz(weekData, d, 32)}</span>`}
+                        <span class="block mt-2">${DAY_ICONS[d.type] ? dayIcon(d.type) : workoutViz(weekData, d, 32)}</span>
 ${doneLine(weekNumber, idx)}
                         <p class="text-[10px] font-semibold uppercase tracking-wider mt-2 opacity-60">Click for details &rarr;</p>
                     </div>
@@ -816,6 +816,16 @@ ${doneLine(weekNumber, idx)}
             document.getElementById('viz-legend').innerHTML = Object.entries(ZONES).filter(([key]) => segments.some(g => g.zone === key)).map(([, z]) =>
                 `<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:${z.color}"></span>${z.label}</span>`
             ).join('');
+        }
+
+        // Icons for the days that have no workout profile: moon, dumbbell and finish flag
+        const DAY_ICONS = {
+            Rest: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+            Strength: '<path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/>',
+            Race: '<path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/>'
+        };
+        function dayIcon(type) {
+            return `<span class="flex items-center justify-center opacity-70" style="height:32px" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DAY_ICONS[type]}</svg></span>`;
         }
 
         // --- SESSION DETAIL MODAL ---

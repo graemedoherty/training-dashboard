@@ -79,6 +79,19 @@ body{background:rgb(var(--slate-50))}
 .dark button.bg-indigo-600,.dark .phase-btn.bg-slate-900,.dark button.bg-slate-900,.dark span.bg-indigo-600{background-color:var(--d-accent);color:var(--d-ink)}
 ::-webkit-scrollbar-track{background:transparent!important}
 ::-webkit-scrollbar-thumb{background:#1e536e!important}
+/* Classic dark: dark glass */
+:root.dark[data-palette="classic"]{--d-page:#050a1c;--d-card:rgba(26,32,58,.55);--d-inner:rgba(255,255,255,.055);--d-line:rgba(255,255,255,.11);--d-chip:rgba(255,255,255,.12);--d-accent:#5b4cf5;--d-k1:#8f86ff;--d-muted:#9aa3c0;--d-body:#cdd3e8;--d-ebg:rgba(52,211,153,.10);--d-eb:rgba(52,211,153,.30);--d-abg:rgba(251,191,36,.10);--d-ab:rgba(251,191,36,.30);--d-ibg:rgba(124,108,255,.16);--d-ib:rgba(143,134,255,.40)}
+:root.dark[data-palette="classic"] body{background:#050a1c}
+:root.dark[data-palette="classic"] body>div.bg-slate-50{background:
+ radial-gradient(circle 420px at 78% -6%,transparent 68%,rgba(70,130,255,.55) 98%,rgba(150,195,255,.5) 99%,transparent 100%),
+ radial-gradient(circle 360px at 4% 58%,rgba(36,72,255,.55),transparent 100%),
+ radial-gradient(circle 300px at 16% 104%,transparent 62%,rgba(70,130,255,.55) 98%,transparent 100%),
+ radial-gradient(circle 520px at 100% 62%,rgba(30,60,200,.45),transparent 100%),
+ linear-gradient(160deg,#030716,#081338 55%,#040819);background-attachment:fixed}
+:root.dark[data-palette="classic"] .bg-white{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 32px rgba(0,0,0,.28)}
+:root.dark[data-palette="classic"] .bg-white.shadow-2xl{background-color:#141a36}
+:root.dark[data-palette="classic"] select,:root.dark[data-palette="classic"] option,:root.dark[data-palette="classic"] input{background-color:#141a36}
+:root.dark[data-palette="classic"] ::-webkit-scrollbar-thumb{background:#2b356b!important}
 header{top:env(safe-area-inset-top,0px)!important}
 </style>
 </head>
@@ -1018,7 +1031,7 @@ ${reviewBlock(weekNumber, idx) || doneLine(weekNumber, idx)}
             ocean: { label: 'Ocean dark', palette: 'ocean', dark: true, swatch: '#27e6ec' },
             oceanLight: { label: 'Ocean light', palette: 'ocean', dark: false, swatch: '#18a3b7' },
             classic: { label: 'Classic light', palette: 'classic', dark: false, swatch: '#4f46e5' },
-            classicDark: { label: 'Classic dark', palette: 'classic', dark: true, swatch: '#0f172a' },
+            classicDark: { label: 'Dark glass', palette: 'classic', dark: true, swatch: '#5b4cf5' },
             neon: { label: 'Neon', palette: 'neon', dark: true, swatch: '#e654ff' }
         };
         let theme = 'ocean';

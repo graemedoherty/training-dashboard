@@ -42,6 +42,20 @@
 :root[data-palette="neon"] ::-webkit-scrollbar-thumb{background:#3d46a5!important}
 [hidden]{display:none!important}
 :root[data-palette="neon"] .bg-\[\#06b6d4\]{background-color:#4ee6c8}
+#week-header[data-phase="Base"]{background:#047857!important}
+:root[data-palette="neon"] #week-header[data-phase="Base"]{background:#0b6fa8!important}
+#week-header[data-phase="Threshold"]{background:#b45309!important}
+:root[data-palette="neon"] #week-header[data-phase="Threshold"]{background:#2249b8!important}
+#week-header[data-phase="Peak"]{background:#be123c!important}
+:root[data-palette="neon"] #week-header[data-phase="Peak"]{background:#a21caf!important}
+#week-header[data-phase="Taper"]{background:#4338ca!important}
+:root[data-palette="neon"] #week-header[data-phase="Taper"]{background:#6d28d9!important}
+#week-header[data-phase="Recovery"]{background:#0e7490!important}
+:root[data-palette="neon"] #week-header[data-phase="Recovery"]{background:#0f766e!important}
+#week-header h2,#week-header p{color:#fff!important}
+.card-done{border:3px solid #22c55e!important}
+.card-today{outline:3px solid #0f172a;outline-offset:2px;box-shadow:0 10px 24px rgb(0 0 0/.3);transform:translateY(-4px)}
+.dark .card-today{outline-color:#fff}
 :root{color-scheme:light}
 body{background:rgb(var(--slate-50))}
 .dark{color-scheme:dark}
@@ -104,7 +118,14 @@ Repo: graemedoherty/training-dashboard
 3. Ask me how I slept, how my legs feel and about any pain.
 4. Suggest changes to the coming weeks and explain why.
    Don't increase volume to make up for missed runs.
-5. Once I agree, update the dashboard and open a PR.</pre>
+5. Once I agree, update the dashboard and open a PR.
+6. Save each session's result to the dashboard's database so the
+   cards update: collection "reviews", document "week-N", field
+   "days" keyed 0 (Monday) to 6 (Sunday), each with done, km, time,
+   pace, hr and note. Mark done if I covered at least 90% of the
+   planned distance and easy runs averaged 140 bpm or less.
+   For strength sessions, ask me whether I did them.
+   Keep these results out of the repo.</pre>
         </div>
         <div id="settings-panel" hidden class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
             <p class="text-xs font-medium text-slate-500 mb-2">Theme</p>
@@ -176,7 +197,7 @@ Repo: graemedoherty/training-dashboard
 
         <!-- Interactive Week Selector & Detailed Schedule -->
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div id="week-header" data-phase="Base" class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2.5">
                         <h2 class="text-lg font-bold text-slate-900" id="detail-week-title">Week 1 Details</h2>
@@ -716,6 +737,7 @@ Repo: graemedoherty/training-dashboard
             }
 
             document.getElementById('week-dropdown').value = weekNumber;
+            document.getElementById('week-header').dataset.phase = weekData.phase;
 
             const days = getDailyBreakdown(weekData);
             const cardStyles = {
@@ -730,8 +752,9 @@ Repo: graemedoherty/training-dashboard
 
             const container = document.getElementById('daily-cards-container');
             container.innerHTML = days.map((d, idx) => `
-                <button type="button" onclick="openSessionModal(${weekNumber}, ${idx})" class="text-left rounded-xl p-3.5 border ${cardStyles[d.type]} flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="button" onclick="openSessionModal(${weekNumber}, ${idx})" class="${cardState(weekNumber, idx)} text-left rounded-xl p-3.5 border ${cardStyles[d.type]} flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <div>
+                        ${isToday(weekNumber, idx) ? '<span class="inline-block mb-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-900 text-white">Today</span>' : ''}
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-xs font-bold uppercase tracking-wider opacity-75">${d.day}</span>
                             <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded ${d.type === 'Race' ? 'bg-black/10' : 'bg-black/5'}">${d.dist}</span>
@@ -741,7 +764,7 @@ Repo: graemedoherty/training-dashboard
                     <div class="mt-2">
                         <p class="text-[11px] leading-relaxed opacity-80">${d.desc}</p>
                         <span class="block mt-2">${DAY_ICONS[d.type] ? dayIcon(d.type) : workoutViz(weekData, d, 32)}</span>
-${doneLine(weekNumber, idx)}
+${reviewBlock(weekNumber, idx) || doneLine(weekNumber, idx)}
                         <p class="text-[10px] font-semibold uppercase tracking-wider mt-2 opacity-60">Click for details &rarr;</p>
                     </div>
                 </button>
@@ -1184,6 +1207,31 @@ ${doneLine(weekNumber, idx)}
             renderTable();
         }
 
+        // --- SUNDAY REVIEW RESULTS ---
+        // Claude saves these to the dashboard's private database, so they never go into the public repo
+        let reviews = {};
+        const isToday = (n, idx) => iso(weekStart(n) + idx * DAY) === todayIso();
+        const reviewFor = (n, idx) => reviews[`week-${n}`]?.days?.[idx];
+        const cardState = (n, idx) => `${isToday(n, idx) ? 'card-today' : ''} ${reviewFor(n, idx)?.done === true ? 'card-done' : ''}`;
+        function reviewBlock(n, idx) {
+            const r = reviewFor(n, idx);
+            if (!r) return '';
+            const facts = [r.km && `${r.km} km`, r.time, r.pace, r.hr && `${r.hr} bpm`].filter(Boolean).map(esc).join(' · ');
+            return `<span class="block mt-2 pt-2 border-t border-current/20 text-[11px] leading-relaxed" style="border-top:1px solid rgb(128 128 128/.35)">
+                <span class="block font-bold">${r.done === true ? '✓ Completed' : 'Not completed'}</span>
+                ${facts ? `<span class="block">${facts}</span>` : ''}
+                ${r.note ? `<span class="block opacity-80">${esc(r.note)}</span>` : ''}
+            </span>`;
+        }
+        async function startReviews() {
+            const db = window.claude ? await window.claude.use('db') : null;
+            if (!db) return;
+            db.collection('reviews').onSnapshot(snap => {
+                reviews = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+                renderWeekDetails(selectedWeekIndex + 1);
+            }, () => {});
+        }
+
         // --- STRAVA SYNC (Garmin uploads to Strava) ---
         const PLAN_START = Date.UTC(2027, 0, 4), DAY = 86400000;
         const RUNS = ['Run', 'TrailRun', 'VirtualRun'];
@@ -1280,6 +1328,7 @@ ${doneLine(weekNumber, idx)}
             renderWeekDetails(Math.min(35, Math.max(1, now)));
             renderTable();
             startSync();
+            startReviews();
         };
     </script>
 </div>

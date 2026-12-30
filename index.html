@@ -50,8 +50,10 @@
 :root[data-palette="neon"] #week-header[data-phase="Peak"]{background:#a21caf!important}
 #week-header[data-phase="Taper"]{background:#4338ca!important}
 :root[data-palette="neon"] #week-header[data-phase="Taper"]{background:#6d28d9!important}
-#week-header[data-phase="Recovery"]{background:#0e7490!important}
+#week-header[data-phase="Recovery"]{background:#0277b5!important}
 :root[data-palette="neon"] #week-header[data-phase="Recovery"]{background:#0f766e!important}
+#week-header[data-phase="Deload"]{background:#64748b!important}
+:root[data-palette="neon"] #week-header[data-phase="Deload"]{background:#4a5199!important}
 #week-header h2,#week-header p{color:#fff!important}
 .card-done{border:3px solid #22c55e!important}
 .card-today{outline:3px solid #0f172a;outline-offset:2px;box-shadow:0 10px 24px rgb(0 0 0/.3);transform:translateY(-4px)}
@@ -737,7 +739,7 @@ Repo: graemedoherty/training-dashboard
             }
 
             document.getElementById('week-dropdown').value = weekNumber;
-            document.getElementById('week-header').dataset.phase = weekData.phase;
+            document.getElementById('week-header').dataset.phase = weekData.deload && weekData.phase !== 'Recovery' ? 'Deload' : weekData.phase;
 
             const days = getDailyBreakdown(weekData);
             const cardStyles = {

@@ -90,6 +90,12 @@ body{background:rgb(var(--slate-50))}
  linear-gradient(160deg,#030716,#081338 55%,#040819);background-attachment:fixed}
 :root.dark[data-palette="classic"] .bg-white{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 32px rgba(0,0,0,.28)}
 :root.dark[data-palette="classic"] .bg-white.shadow-2xl{background-color:#141a36}
+:root.dark[data-palette="classic"] .bg-\[\#10b981\]{background-color:#1dffa3;box-shadow:0 0 8px #1dffa3}
+:root.dark[data-palette="classic"] .bg-\[\#f59e0b\]{background-color:#ffc21f;box-shadow:0 0 8px #ffc21f}
+:root.dark[data-palette="classic"] .bg-\[\#f43f5e\]{background-color:#ff3d8b;box-shadow:0 0 8px #ff3d8b}
+:root.dark[data-palette="classic"] .bg-\[\#6366f1\]{background-color:#8f7bff;box-shadow:0 0 8px #8f7bff}
+:root.dark[data-palette="classic"] .bg-\[\#06b6d4\]{background-color:#1fe5ff;box-shadow:0 0 8px #1fe5ff}
+:root.dark[data-palette="classic"] .bg-\[\#cbd5e1\]{background-color:#c3ceff;box-shadow:0 0 8px #c3ceff}
 :root.dark[data-palette="classic"] select,:root.dark[data-palette="classic"] option,:root.dark[data-palette="classic"] input{background-color:#141a36}
 :root.dark[data-palette="classic"] ::-webkit-scrollbar-thumb{background:#2b356b!important}
 header{top:env(safe-area-inset-top,0px)!important}
@@ -428,7 +434,21 @@ Repo: graemedoherty/training-dashboard
         // The Neon theme has its own chart colours; the other themes keep the originals
         const NEON = { Base: '#27b4ff', Threshold: '#2f66ee', Peak: '#e654ff', Taper: '#8b3cf0', Recovery: '#4ee6c8', deload: '#4a5199', race: '#b0008e' };
         const isNeon = () => document.documentElement.dataset.palette === 'neon';
-        const phaseMain = p => isNeon() ? NEON[p] : phaseColors[p].main;
+        // Dark glass uses brighter, glowing chart colours
+        const GLOW = { Base: '#1dffa3', Threshold: '#ffc21f', Peak: '#ff3d8b', Taper: '#8f7bff', Recovery: '#1fe5ff', deload: '#c3ceff', race: '#ff2d4f' };
+        const isGlass = () => document.documentElement.dataset.palette === 'classic' && document.documentElement.classList.contains('dark');
+        const phaseMain = p => isNeon() ? NEON[p] : isGlass() ? GLOW[p] : phaseColors[p].main;
+        const glowBars = { id: 'glowBars', afterDatasetDraw(chart, args) {
+            if (!isGlass() || chart.data.datasets[args.index].type === 'line') return;
+            const { ctx } = chart;
+            args.meta.data.forEach((bar, i) => {
+                ctx.save();
+                ctx.shadowColor = chart.data.datasets[args.index].backgroundColor[i];
+                // two passes: a wide halo, then a tight bright edge
+                [22, 8].forEach(blur => { ctx.shadowBlur = blur * chart.currentDevicePixelRatio; bar.draw(ctx); });
+                ctx.restore();
+            });
+        } };
         let selectedWeekIndex = 0;
         let currentFilter = 'all';
         let volumeChartInstance = null;
@@ -610,7 +630,7 @@ Repo: graemedoherty/training-dashboard
 
             volumeChartInstance = new Chart(ctx, {
                 type: 'bar',
-                plugins: [raceAndMonths(filtered)],
+                plugins: [raceAndMonths(filtered), glowBars],
                 data: {
                     labels: filtered.map(w => `W${w.week}${w.deload ? '*' : ''}`),
                     datasets: [{
@@ -620,11 +640,11 @@ Repo: graemedoherty/training-dashboard
                     }, {
                         label: 'Planned (km)',
                         data: filtered.map(w => w.km),
-                        backgroundColor: filtered.map(w => RACES[w.week] ? (isNeon() ? NEON.race : '#d63a4f') : (w.deload ? (isNeon() ? NEON.deload : '#cbd5e1') : phaseMain(w.phase))),
-                        borderColor: filtered.map(w => w.deload ? (isNeon() ? '#8f9ae0' : '#64748b') : phaseMain(w.phase)),
+                        backgroundColor: filtered.map(w => RACES[w.week] ? (isNeon() ? NEON.race : isGlass() ? GLOW.race : '#d63a4f') : (w.deload ? (isNeon() ? NEON.deload : isGlass() ? GLOW.deload : '#cbd5e1') : phaseMain(w.phase))),
+                        borderColor: filtered.map(w => w.deload ? (isNeon() ? '#8f9ae0' : isGlass() ? '#ffffff' : '#64748b') : phaseMain(w.phase)),
                         borderWidth: filtered.map(w => w.deload ? 1.5 : 0),
                         borderRadius: isNeon() ? 99 : 6,
-                        hoverBackgroundColor: filtered.map(w => isNeon() ? '#ffffff' : '#1e536e')
+                        hoverBackgroundColor: filtered.map(w => isNeon() || isGlass() ? '#ffffff' : '#1e536e')
                     }]
                 },
                 options: {

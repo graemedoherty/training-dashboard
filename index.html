@@ -615,32 +615,12 @@ Repo: graemedoherty/training-dashboard
                     ctx.fillStyle = '#d63a4f'; ctx.fillRect(left, area.top, wide, 19);
                     ctx.fillStyle = '#ffffff'; ctx.fillText(RACES[w.week], left + wide / 2, area.top + 10);
                 });
-                // Outline and label the current week's bar (week 1 until the plan starts)
-                const { index: i, label } = currentWeekBar(weeks);
-                if (i >= 0 && isGraphite()) {
-                    // Chip above the filled bar: distance done against the week's plan
-                    const bar = chart.getDatasetMeta(1).data[i], week = weeks[i];
-                    const text = runs ? `${weekKm(week.week) ?? 0} of ${week.km} km` : `${week.km} km`;
-                    const wide = Math.max(ctx.measureText(text).width, ctx.measureText(label).width) + 18;
-                    const left = Math.max(area.left, Math.min(bar.x - wide / 2, chart.width - wide));
-                    // sit above the neighbouring bars too, so the chip doesn't cover their caps
-                    const near = chart.getDatasetMeta(1).data.filter(b => Math.abs(b.x - bar.x) < wide / 2 + b.width / 2);
-                    const top = Math.max(area.top + 21, Math.min(...near.map(b => b.y)) - 40);
-                    ctx.fillStyle = phaseColors[week.phase].main; ctx.strokeStyle = '#0a0a0b'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.roundRect(left, top, wide, 34, 14); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#0a0a0b';
-                    ctx.fillText(label, left + wide / 2, top + 11);
-                    ctx.fillText(text, left + wide / 2, top + 24);
-                } else if (i >= 0) {
+                // Outline the current week's bar (week 1 until the plan starts)
+                const { index: i } = currentWeekBar(weeks);
+                if (i >= 0 && !isGraphite()) {
                     const bar = chart.getDatasetMeta(1).data[i];
-                    const ink = isDarkNow() ? '#ffffff' : '#0f172a';
-                    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+                    ctx.strokeStyle = isDarkNow() ? '#ffffff' : '#0f172a'; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.roundRect(bar.x - bar.width / 2 - 2, bar.y - 2, bar.width + 4, bar.base - bar.y + 2, [7, 7, 0, 0]); ctx.stroke();
-                    const wide = ctx.measureText(label).width + 14;
-                    const left = Math.max(area.left, Math.min(bar.x - wide / 2, chart.width - wide));
-                    const top = Math.max(area.top + 21, bar.y - 27);
-                    ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(left, top, wide, 19, 6); ctx.fill();
-                    ctx.fillStyle = isDarkNow() ? '#0f172a' : '#ffffff'; ctx.fillText(label, left + wide / 2, top + 10);
                 }
                 const y = chart.height - 11;
                 ctx.strokeStyle = gridInk(); ctx.lineWidth = 1;
@@ -693,6 +673,8 @@ Repo: graemedoherty/training-dashboard
                     responsive: true,
                     maintainAspectRatio: false,
                     layout: { padding: { top: 6, bottom: 30 } },
+                    // hovering (or tapping) anywhere in a week's column shows its details
+                    interaction: { mode: 'index', intersect: false },
                     onClick: (event, elements) => {
                         if (elements.length > 0) {
                             const idx = elements[0].index;
@@ -706,16 +688,21 @@ Repo: graemedoherty/training-dashboard
                             backgroundColor: '#0c1b29',
                             padding: 12,
                             cornerRadius: 8,
+                            filter: (item) => item.datasetIndex === 1,
+                            displayColors: false,
                             callbacks: {
                                 title: (items) => {
                                     const w = filtered[items[0].dataIndex];
                                     return `Week ${w.week} — ${w.phase}${w.deload ? ' (DELOAD)' : ''}`;
                                 },
-                                label: (item) => `${item.dataset.label}: ${item.raw} km`,
-                                afterLabel: (item) => {
-                                    const w = filtered[item.dataIndex];
-                                    return `Key: ${w.keyWorkout}`;
-                                }
+                                label: (item) => {
+                                    const w = filtered[item.dataIndex], done = weekKm(w.week);
+                                    const lines = [`Planned: ${w.km} km`];
+                                    if (done !== null) lines.push(`Done: ${done} km`);
+                                    else if (runs) lines.push('Done: not started yet');
+                                    return lines;
+                                },
+                                afterLabel: (item) => `Key: ${filtered[item.dataIndex].keyWorkout}`
                             }
                         }
                     },

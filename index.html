@@ -1345,7 +1345,8 @@ ${reviewBlock(weekNumber, idx) || doneLine(weekNumber, idx)}
             tile.innerHTML = label(`${at < 0 ? 'First up' : 'Today'} · ${date}`)
                 + `<span class="block text-2xl sm:text-3xl font-bold text-amber-600 mt-1">${d.dist === '0 km' ? d.type : d.dist}</span>`
                 + `<span class="block text-sm font-semibold text-slate-900 mt-1">${d.title}</span>`
-                + (reviewBlock(n, idx) || doneLine(n, idx));
+                + (reviewBlock(n, idx) || doneLine(n, idx))
+                + `<span class="block w-full mt-auto pt-2">${DAY_ICONS[d.type] ? dayIcon(d.type) : workoutViz(week, d, 32)}</span>`;
             tile.onclick = () => openSessionModal(n, idx);
         }
 
